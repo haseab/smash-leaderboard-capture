@@ -41,6 +41,7 @@ from dotenv import load_dotenv
 # Load environment variables from .env file
 load_dotenv()
 
+DEFAULT_ROLLING_WINDOW_DAYS = 0
 DEFAULT_OUTPUT_DIR = os.path.join("local", "matches")
 STARTUP_LOG_MESSAGES = []
 CURRENT_LOG_FILEPATH = None
@@ -276,7 +277,7 @@ class SmashBrosProcessor:
                  center_region_top=0.3, center_region_bottom=0.7, center_region_left=0.1, center_region_right=0.9,
                  game_region_top=0.1, game_region_bottom=0.5, game_region_left=0.2, game_region_right=0.8,
                  consecutive_black_threshold_secs=0.5, play_video=False, video_slowdown_factor=10,
-                 rolling_window_days=30, min_free_space_gb=5.0, target_video_size_mb=100.0,
+                 rolling_window_days=DEFAULT_ROLLING_WINDOW_DAYS, min_free_space_gb=5.0, target_video_size_mb=100.0,
                  audio_enabled=True, audio_device=None, audio_backend=None,
                  audio_sample_rate=None, audio_channels=None, audio_bitrate=None):
         """
@@ -298,7 +299,7 @@ class SmashBrosProcessor:
             consecutive_black_threshold_secs: Minimum consecutive black screen duration in seconds to detect as a black period
             play_video: Whether to play the video in real-time (test mode only)
             video_slowdown_factor: Factor to slow down result screen videos for better API processing (default: 10)
-            rolling_window_days: Number of days to keep match files. Files older than this will be automatically deleted. Default: 30 days.
+            rolling_window_days: Optional age limit for match files. Zero disables age-based cleanup (default).
             min_free_space_gb: Minimum free disk space to keep before starting new video writes. Deletes oldest match files when below this threshold. Default: 5 GB.
             target_video_size_mb: Target size for saved full-match videos after recording. Set to 0 to disable compression.
             audio_enabled: Whether to capture audio during live recording.
@@ -2803,7 +2804,7 @@ def main():
     parser.add_argument('--audio-bitrate', type=str, default=None, help='AAC bitrate when muxing audio into MP4. Defaults to CAPTURE_AUDIO_BITRATE or 160k.')
     
     # Rolling window arguments
-    parser.add_argument('--rolling-window-days', type=int, default=30, help='Number of days to keep match files. Files older than this will be automatically deleted (default: 30). Set to 0 to disable cleanup.')
+    parser.add_argument('--rolling-window-days', type=int, default=DEFAULT_ROLLING_WINDOW_DAYS, help='Delete match files older than this many days. Zero disables age-based cleanup (default). Disk space cleanup is independent.')
     parser.add_argument('--min-free-space-gb', type=float, default=5.0, help='Minimum free disk space before starting new video writes. Deletes oldest match files when below this value (default: 5.0). Set to 0 to disable disk-pressure cleanup.')
     
     args = parser.parse_args()
